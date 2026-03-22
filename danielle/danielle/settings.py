@@ -12,6 +12,10 @@ https://docs.djangoproject.com/en/3.1/ref/settings/
 
 #from pathlib import Path
 import os
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 #BASE_DIR = Path(__file__).resolve().parent.parent
@@ -20,18 +24,21 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/3.1/howto/deployment/checklist/
 
+def get_required_env(key, default=None):
+    """Get environment variable with fallback. Strict in production mode."""
+    value = os.getenv(key, default)
+    if value is None:
+        if os.getenv('DEBUG', 'False').lower() == 'true':
+            raise ValueError(f"Missing required environment variable: {key}")
+    return value
+
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'e6=m0rind-)pn+awvxl$z&$g7l_^&j$321igl4vbm=gqx!svl1'
-if os.environ.get('SECRET_KEY'):
-    SECRET_KEY = os.environ.get('SECRET_KEY')
+SECRET_KEY = get_required_env('SECRET_KEY', 'e6=m0rind-)pn+awvxl$z&$g7l_^&j$321igl4vbm=gqx!svl1')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.getenv('DEBUG', 'True').lower() == 'true'
 
-ALLOWED_HOSTS = [
-    "*",
-    #'*.herokuapp.com', "appapoio.herokuapp.com", "localhost", "127.0.0.1"
-]
+ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1,0.0.0.0').split(',')
 
 # Application definition
 
@@ -46,6 +53,7 @@ INSTALLED_APPS = [
     'rest_framework.authtoken',
     'django_filters',
     'corsheaders',
+    'drf_spectacular',
     'people',
     'utils',
 ]
@@ -60,7 +68,43 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES':
     ('rest_framework.permissions.IsAuthenticated', ),
     'DEFAULT_FILTER_BACKENDS':
-    ['django_filters.rest_framework.DjangoFilterBackend']
+    ['django_filters.rest_framework.DjangoFilterBackend'],
+    'DEFAULT_THROTTLE_CLASSES': [
+        'rest_framework.throttling.AnonRateThrottle',
+        'rest_framework.throttling.UserRateThrottle',
+    ],
+    'DEFAULT_THROTTLE_RATES': {
+        'anon': '100/day',
+        'user': '1000/day',
+        'login': '5/minute',
+    },
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+    'DEFAULT_PARSER_CLASSES': [
+        'rest_framework.parsers.JSONParser',
+    ],
+    'DEFAULT_RENDERER_CLASSES': [
+        'rest_framework.renderers.JSONRenderer',
+    ],
+}
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': os.getenv('API_TITLE', 'Danielle API'),
+    'DESCRIPTION': os.getenv('API_DESCRIPTION', 'API para gerenciamento de pessoas, serviços profissionais e check-ins'),
+    'VERSION': os.getenv('API_VERSION', '1.0.0'),
+    'SERVE_PERMISSIONS': ['rest_framework.permissions.AllowAny'],
+    'DEFAULT_SECURITY': [
+        {'tokenAuth': []}
+    ],
+    'COMPONENTS': {
+        'securitySchemes': {
+            'tokenAuth': {
+                'type': 'apiKey',
+                'in': 'header',
+                'name': 'Authorization',
+                'description': 'Token-based authentication'
+            }
+        }
+    }
 }
 
 MIDDLEWARE = [
@@ -101,8 +145,12 @@ WSGI_APPLICATION = 'danielle.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
+        'ENGINE': os.getenv('DB_ENGINE', 'django.db.backends.mysql'),
+        'NAME': os.getenv('DB_NAME', 'danielle_db'),
+        'USER': os.getenv('DB_USER', 'danielle_user'),
+        'PASSWORD': os.getenv('DB_PASSWORD', 'danielle_password'),
+        'HOST': os.getenv('DB_HOST', 'localhost'),
+        'PORT': os.getenv('DB_PORT', '3306'),
     },
 }
 
