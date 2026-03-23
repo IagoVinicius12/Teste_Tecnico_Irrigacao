@@ -138,6 +138,108 @@ Acesse `http://localhost:8000/api/docs/` para visualizar toda a API documentada 
 ### OpenAPI Schema
 O schema OpenAPI está disponível em `http://localhost:8000/api/schema/`
 
+## 📊 Dashboard de Monitoramento
+
+### Visão Geral
+O sistema inclui um **Dashboard MVT (Models, Views, Templates)** interativo que fornece visão em tempo real dos indicadores principais do sistema de cuidados.
+
+**Acesso:** `http://localhost:8000/dashboard/`
+
+### Características
+- ✅ **Sem autenticação obrigatória** - rápido acesso aos dados
+- ✅ **11 Indicadores em tempo real** - atualização automática
+- ✅ **Design responsivo** - funciona em desktop, tablet e mobile
+- ✅ **Tabelas de dados** - lista de acompanhantes e histórico de check-ins recentes
+- ✅ **Performance otimizada** - consultas diretas ao banco de dados
+
+### Indicadores Disponíveis
+
+| # | Indicador | Descrição |
+|---|-----------|-----------|
+| 1️⃣  | **Total de Pessoas** | Quantidade total de pessoas cadastradas no sistema |
+| 2️⃣  | **Check-ins Hoje** | Registros de entrada no dia atual |
+| 3️⃣  | **Total de Check-ins** | Todos os registros de entrada históricos |
+| 4️⃣  | **Serviços Domésticos** | Total de serviços domésticos registrados |
+| 5️⃣  | **Serviços Profissionais** | Total de serviços profissionais realizados |
+| 6️⃣  | **Acompanhantes Ativos** | Quantidade de acompanhantes cadastrados |
+| 📋  | **Top 5 Pessoas** | Pessoas com maior número de check-ins |
+| 📅  | **Check-ins Recentes** | Últimos 10 registros de entrada |
+| 👥  | **Acompanhantes** | Lista completa de acompanhantes cadastrados |
+
+### Exemplo de Acesso
+
+```bash
+# Abrir dashboard no navegador
+curl http://localhost:8000/dashboard/
+
+# Ou acessar via navegador
+# http://localhost:8000/dashboard/
+```
+
+### Apresentação Visual
+
+O dashboard é organizado em:
+- **Cards de Indicadores**: 6 métricas principais organizadas em grid responsivo
+- **Tabela de Top Pessoas**: Ranking das pessoas com mais check-ins
+- **Tabela de Check-ins Recentes**: Últimos 10 registros de entrada/saída
+- **Tabela de Acompanhantes**: Lista completa com dados de cada acompanhante
+
+### Exemplo de Resposta (HTML)
+
+```html
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Dashboard - Danielle</title>
+    <style>
+      /* Grid responsivo com cards de indicadores */
+      .indicator-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px;
+        border-radius: 8px;
+        text-align: center;
+      }
+      
+      .indicator-card h3 { margin: 0; font-size: 14px; }
+      .indicator-card .number { font-size: 32px; font-weight: bold; }
+    </style>
+  </head>
+  <body>
+    <div class="dashboard">
+      <h1>Dashboard - Monitoramento em Tempo Real</h1>
+      
+      <!-- Cards de Indicadores -->
+      <div class="indicators-grid">
+        <div class="indicator-card">
+          <h3>👥 Total de Pessoas</h3>
+          <div class="number">147</div>
+        </div>
+        <div class="indicator-card">
+          <h3>⏱️ Check-ins Hoje</h3>
+          <div class="number">12</div>
+        </div>
+        <!-- ... mais cards ... -->
+      </div>
+      
+      <!-- Tabelas de Dados -->
+      <table>
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Telefone</th>
+            <!-- ... colunas ... -->
+          </tr>
+        </thead>
+        <tbody>
+          <!-- ... dados ... -->
+        </tbody>
+      </table>
+    </div>
+  </body>
+</html>
+```
+
 ## 🔐 Autenticação e Autorização
 
 ### Como Funciona
@@ -258,47 +360,64 @@ Gerencia dados de indivíduos cadastrados no sistema: nome, telefone, CPF, ender
 
 ```bash
 # Listar pessoas (com paginação)
-GET /api/v1/people/?limit=10&offset=0
-Response: 200 OK
-{
-  "count": 5,
-  "next": null,
-  "previous": null,
-  "results": [...]
-}
+curl -X GET "http://localhost:8000/api/v1/people/?limit=10&offset=0" \
+  -H "Authorization: Token YOUR_TOKEN_HERE"
 
-# Criar pessoa
-POST /api/v1/people/
+# Criar pessoa (POST com curl)
+curl -X POST http://localhost:8000/api/v1/people/ \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Token YOUR_TOKEN_HERE" \
+  -d '{
+    "name": "João Santos",
+    "phone": "11999888777",
+    "cpf": "98765432101",
+    "birthdate": "1985-06-15",
+    "address": "Avenida Paulista, 1000",
+    "city": "São Paulo",
+    "state": "SP"
+  }'
+
+Response: 201 Created
 {
+  "id": 1,
   "name": "João Santos",
   "phone": "11999888777",
-  "cpf": "98765432101"
+  "cpf": "98765432101",
+  "birthdate": "1985-06-15",
+  "address": "Avenida Paulista, 1000",
+  "city": "São Paulo",
+  "state": "SP"
 }
-Response: 201 Created
 
 # Obter pessoa específica
-GET /api/v1/people/1/
-Response: 200 OK
-{...}
+curl -X GET http://localhost:8000/api/v1/people/1/ \
+  -H "Authorization: Token YOUR_TOKEN_HERE"
 
 # Atualizar pessoa (todos os campos)
-PUT /api/v1/people/1/
-{
-  "name": "João Santos Silva",
-  "phone": "11999888777"
-}
-Response: 200 OK
+curl -X PUT http://localhost:8000/api/v1/people/1/ \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Token YOUR_TOKEN_HERE" \
+  -d '{
+    "name": "João Santos Silva",
+    "phone": "11999888777",
+    "cpf": "98765432101"
+  }'
 
 # Atualizar parcialmente (apenas alguns campos)
-PATCH /api/v1/people/1/
-{
-  "phone": "11888888888"
-}
-Response: 200 OK
+curl -X PATCH http://localhost:8000/api/v1/people/1/ \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Token YOUR_TOKEN_HERE" \
+  -d '{
+    "phone": "11888888888"
+  }'
 
 # Deletar pessoa
-DELETE /api/v1/people/1/
-Response: 204 No Content
+curl -X DELETE http://localhost:8000/api/v1/people/1/ \
+  -H "Authorization: Token YOUR_TOKEN_HERE"
+
+# Buscar pessoa por nome
+curl -X GET "http://localhost:8000/api/v1/people/?search=João" \
+  -H "Authorization: Token YOUR_TOKEN_HERE"
 ```
 
 ---
@@ -330,11 +449,14 @@ Registra entrada e saída de pessoas, com informações de data/hora. Sistema de
 **Exemplos:**
 
 ```bash
-# Criar check-in (registrar entrada)
-POST /api/v1/checkins/
-{
-  "person": 1
-}
+# Criar check-in (registrar entrada) com curl
+curl -X POST http://localhost:8000/api/v1/checkins/ \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Token YOUR_TOKEN_HERE" \
+  -d '{
+    "person": 1
+  }'
+
 Response: 201 Created
 {
   "id": 1,
@@ -345,7 +467,9 @@ Response: 201 Created
 }
 
 # Listar check-ins ativos
-GET /api/v1/checkins/?active=true
+curl -X GET "http://localhost:8000/api/v1/checkins/?active=true" \
+  -H "Authorization: Token YOUR_TOKEN_HERE"
+
 Response: 200 OK
 {
   "count": 3,
@@ -353,15 +477,20 @@ Response: 200 OK
 }
 
 # Registrar saída (marcar check-in como inativo/completo)
-PATCH /api/v1/checkins/1/
-{
-  "active": false
-}
-Response: 200 OK
+curl -X PATCH http://localhost:8000/api/v1/checkins/1/ \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Token YOUR_TOKEN_HERE" \
+  -d '{
+    "active": false
+  }'
 
 # Filtrar por pessoa
-GET /api/v1/checkins/?person=1
-Response: 200 OK
+curl -X GET "http://localhost:8000/api/v1/checkins/?person=1" \
+  -H "Authorization: Token YOUR_TOKEN_HERE"
+
+# Listar com paginação
+curl -X GET "http://localhost:8000/api/v1/checkins/?limit=20&offset=0" \
+  -H "Authorization: Token YOUR_TOKEN_HERE"
 ```
 
 ---
@@ -395,24 +524,47 @@ Registra entrada/saída de **acompanhantes de pacientes** (companion = acompanha
 **Exemplos:**
 
 ```bash
-# Registrar entrada do acompanhante com paciente
-POST /api/v1/patient-companion-checkins/
-{
-  "patient": 1,
-  "companion": 2
-}
+# Registrar entrada do acompanhante com paciente (POST com curl)
+curl -X POST http://localhost:8000/api/v1/patient-companion-checkins/ \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Token YOUR_TOKEN_HERE" \
+  -d '{
+    "patient": 1,
+    "companion": 2
+  }'
+
 Response: 201 Created
+{
+  "id": 1,
+  "patient": 1,
+  "patient_name": "Maria Silva",
+  "companion": 2,
+  "companion_name": "João Santos",
+  "created_at": "2026-03-22T10:30:00Z",
+  "active": true
+}
 
 # Listar acompanhantes ativos
-GET /api/v1/patient-companion-checkins/?active=true
+curl -X GET "http://localhost:8000/api/v1/patient-companion-checkins/?active=true" \
+  -H "Authorization: Token YOUR_TOKEN_HERE"
+
 Response: 200 OK
+{
+  "count": 5,
+  "results": [...]
+}
 
 # Registrar saída do acompanhante
-PATCH /api/v1/patient-companion-checkins/1/
-{
-  "active": false
-}
-Response: 200 OK
+curl -X PATCH http://localhost:8000/api/v1/patient-companion-checkins/1/ \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Token YOUR_TOKEN_HERE" \
+  -d '{
+    "active": false
+  }'
+
+# Listar acompanhantes de um paciente específico
+curl -X GET "http://localhost:8000/api/v1/patient-companion-checkins/?patient=1" \
+  -H "Authorization: Token YOUR_TOKEN_HERE"
 ```
 
 ---
@@ -447,17 +599,34 @@ Registra e gerencia serviços domésticos: limpeza, lavanderia, cozinha, jardim,
 **Exemplos:**
 
 ```bash
-# Criar serviço doméstico
-POST /api/v1/home-services/
-{
-  "person": 1,
-  "service_type": "limpeza",
-  "description": "Limpeza semanal da residência"
-}
+# Criar serviço doméstico com curl
+curl -X POST http://localhost:8000/api/v1/home-services/ \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Token YOUR_TOKEN_HERE" \
+  -d '{
+    "person": 1,
+    "service_type": "limpeza",
+    "description": "Limpeza semanal da residência",
+    "starting_date": "2026-03-22",
+    "ending_date": "2026-04-22"
+  }'
+
 Response: 201 Created
+{
+  "id": 1,
+  "person": 1,
+  "person_name": "Maria Silva",
+  "service_type": "limpeza",
+  "description": "Limpeza semanal da residência",
+  "starting_date": "2026-03-22",
+  "ending_date": "2026-04-22",
+  "created_at": "2026-03-22T10:30:00Z"
+}
 
 # Filtrar serviços por pessoa
-GET /api/v1/home-services/?person=1
+curl -X GET "http://localhost:8000/api/v1/home-services/?person=1" \
+  -H "Authorization: Token YOUR_TOKEN_HERE"
+
 Response: 200 OK
 {
   "count": 3,
@@ -465,8 +634,26 @@ Response: 200 OK
 }
 
 # Filtrar por tipo de serviço
-GET /api/v1/home-services/?service_type=limpeza
-Response: 200 OK
+curl -X GET "http://localhost:8000/api/v1/home-services/?service_type=limpeza" \
+  -H "Authorization: Token YOUR_TOKEN_HERE"
+
+# Criar serviço de lavanderia
+curl -X POST http://localhost:8000/api/v1/home-services/ \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Token YOUR_TOKEN_HERE" \
+  -d '{
+    "person": 1,
+    "service_type": "lavanderia",
+    "description": "Lavagem de roupas e cama"
+  }'
+
+# Atualizar serviço
+curl -X PATCH http://localhost:8000/api/v1/home-services/1/ \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Token YOUR_TOKEN_HERE" \
+  -d '{
+    "description": "Limpeza completa - incluindo cozinha"
+  }'
 ```
 
 ---
@@ -503,18 +690,48 @@ Registra serviços especializados prestados por profissionais: médico, enfermei
 **Exemplos:**
 
 ```bash
-# Criar serviço profissional
-POST /api/v1/professional-services/
+# Criar serviço profissional com curl
+curl -X POST http://localhost:8000/api/v1/professional-services/ \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Token YOUR_TOKEN_HERE" \
+  -d '{
+    "professional": 2,
+    "title": "Médico",
+    "person": 1,
+    "description": "Consulta de acompanhamento e prescrição de medicamentos"
+  }'
+
+Response: 201 Created
 {
+  "id": 1,
   "professional": 2,
+  "professional_name": "Dr. Carlos Silva",
   "title": "Médico",
   "person": 1,
-  "description": "Consulta de acompanhamento"
+  "person_name": "Maria Silva",
+  "description": "Consulta de acompanhamento",
+  "starting_date": "2026-03-22",
+  "ending_date": "2026-03-22",
+  "created_at": "2026-03-22T10:30:00Z"
 }
-Response: 201 Created
+
+# Criar serviço com fisioterapeuta
+curl -X POST http://localhost:8000/api/v1/professional-services/ \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Token YOUR_TOKEN_HERE" \
+  -d '{
+    "professional": 3,
+    "title": "Fisioterapeuta",
+    "person": 1,
+    "description": "Sessão de reabilitação - movimento de membros inferiores",
+    "starting_date": "2026-03-22",
+    "ending_date": "2026-04-22"
+  }'
 
 # Filtrar serviços por profissional
-GET /api/v1/professional-services/?professional=2
+curl -X GET "http://localhost:8000/api/v1/professional-services/?professional=2" \
+  -H "Authorization: Token YOUR_TOKEN_HERE"
+
 Response: 200 OK
 {
   "count": 5,
@@ -522,8 +739,20 @@ Response: 200 OK
 }
 
 # Filtrar por tipo de profissional
-GET /api/v1/professional-services/?title=Enfermeiro
-Response: 200 OK
+curl -X GET "http://localhost:8000/api/v1/professional-services/?title=Enfermeiro" \
+  -H "Authorization: Token YOUR_TOKEN_HERE"
+
+# Listar serviços de uma pessoa específica
+curl -X GET "http://localhost:8000/api/v1/professional-services/?person=1" \
+  -H "Authorization: Token YOUR_TOKEN_HERE"
+
+# Atualizar serviço
+curl -X PATCH http://localhost:8000/api/v1/professional-services/1/ \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Token YOUR_TOKEN_HERE" \
+  -d '{
+    "description": "Consulta de emergência - controle de pressão arterial"
+  }'
 ```
 
 ## ⚙️ Variáveis de Ambiente

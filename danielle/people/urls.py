@@ -15,4 +15,5 @@ router.register('professional_services', views.ProfessionalServicesViewSet)
 
 urlpatterns = [
     path('', include(router.urls)),
+    path('dashboard/', views.dashboard, name='dashboard'),
 ]
