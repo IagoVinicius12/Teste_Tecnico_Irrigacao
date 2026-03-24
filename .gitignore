@@ -25,7 +25,6 @@ db.sqlite3
 
 # Variáveis de ambiente
 .env
-!.env.example
 
 # IDEs
 .vscode/
