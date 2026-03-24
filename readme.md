@@ -19,10 +19,10 @@
 ## Execução com Docker
 
 ```bash
-git clone <seu-repo>
-cd user-management-django-custom-admin
+git clone https://github.com/IagoVinicius12/Teste_Tecnico_Irrigacao
+cd Teste_Tecnico_Irrigação
 cp .env.example .env
-docker-compose up
+docker-compose up --build -d
 ```
 
 | Serviço | URL |
@@ -66,8 +66,11 @@ DB_PASSWORD=danielle_password
 ## Seeds (Dados de Exemplo)
 
 ```bash
-# Com Docker
+# Com Docker (opção 1 - precisa estar na pasta do docker-compose.yml)
 docker-compose exec danielle_api python danielle/manage.py load_seeds
+
+# Com Docker (opção 2 - funciona de qualquer lugar)
+docker exec danielle_api python danielle/manage.py load_seeds
 
 # Sem Docker (cd danielle primeiro)
 python manage.py loaddata people/fixtures/people.json

@@ -3,7 +3,7 @@ version: '3.9'
 services:
   db:
     image: mysql:8.0
-    container_name: danielle_db
+    container_name: danielle_DB
     environment:
       MYSQL_DATABASE: ${DB_NAME}
       MYSQL_USER: ${DB_USER}
@@ -23,7 +23,7 @@ services:
 
   web:
     build: .
-    container_name: danielle_api
+    container_name: danielle_API
     command: sh -c "python danielle/manage.py migrate && python danielle/manage.py runserver 0.0.0.0:8000"
     volumes:
       - .:/app

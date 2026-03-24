@@ -18,22 +18,15 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
-#BASE_DIR = Path(__file__).resolve().parent.parent
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/3.1/howto/deployment/checklist/
 
-def get_required_env(key, default=None):
-    """Get environment variable with fallback. Strict in production mode."""
-    value = os.getenv(key, default)
-    if value is None:
-        if os.getenv('DEBUG', 'False').lower() == 'true':
-            raise ValueError(f"Missing required environment variable: {key}")
-    return value
-
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = get_required_env('SECRET_KEY', 'e6=m0rind-)pn+awvxl$z&$g7l_^&j$321igl4vbm=gqx!svl1')
+SECRET_KEY = os.getenv('SECRET_KEY')
+if not SECRET_KEY:
+    raise ValueError('SECRET_KEY environment variable is required')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DEBUG', 'True').lower() == 'true'
@@ -146,10 +139,10 @@ WSGI_APPLICATION = 'danielle.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': os.getenv('DB_ENGINE', 'django.db.backends.mysql'),
-        'NAME': os.getenv('DB_NAME', 'danielle_db'),
-        'USER': os.getenv('DB_USER', 'danielle_user'),
-        'PASSWORD': os.getenv('DB_PASSWORD', 'danielle_password'),
-        'HOST': os.getenv('DB_HOST', 'localhost'),
+        'NAME': os.getenv('DB_NAME'),
+        'USER': os.getenv('DB_USER'),
+        'PASSWORD': os.getenv('DB_PASSWORD'),
+        'HOST': os.getenv('DB_HOST'),
         'PORT': os.getenv('DB_PORT', '3306'),
     },
 }

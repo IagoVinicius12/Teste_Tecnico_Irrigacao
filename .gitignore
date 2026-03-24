@@ -32,9 +32,3 @@ db.sqlite3
 
 # Logs
 *.log
-
-# Arquivos gerados por agente
-EXECUTION_PLAN.md
-PLANNING_IMPROVEMENTS.md
-README_TAREFAS.md
-PLANEJAMENTO.md
